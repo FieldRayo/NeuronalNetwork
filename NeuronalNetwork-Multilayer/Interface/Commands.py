@@ -13,6 +13,14 @@ from Multilayer import NeuronalNetwork
 import cmd_help
 import Datatrain
 
+# Command scripts for read_file / create_file / set_datatrain --file_train.
+COMMANDS_DIR = os.path.join(current_directory, "Commands_files")
+
+
+def command_file(file_name):
+    return os.path.join(COMMANDS_DIR, f"{file_name}.txt")
+
+
 data = {}
 
 
@@ -37,9 +45,8 @@ def read_file(command):
     
     file_name = args["file"]
     
-    file = (open(f"/home/fieldrayo/Proyects/"
-                 f"Github/NeuronalNetwork/NeuronalNetwork-Multilayer/"
-                 f"Interface/Commands_files/{file_name}.txt", "r")).read()
+    with open(command_file(file_name), "r") as file:
+        file = file.read()
     
     print(file)
     file = file.split(" - ")
@@ -60,10 +67,8 @@ def create_file(command):
     
     file_name = args["file"]
     
-    import os
-    file = open(f"/home/fieldrayo/Proyects/"
-                f"Github/NeuronalNetwork/NeuronalNetwork-Multilayer/"
-                f"Interface/Commands_files/{file_name}.txt", "w")
+    os.makedirs(COMMANDS_DIR, exist_ok=True)
+    file = open(command_file(file_name), "w")
     
     text = input(f"- Archivo {file_name}.txt -\nWrite here: ")
     file.write(text + os.linesep)
@@ -278,10 +283,8 @@ def set_datatrain(command):
     file_train = args.get("file_train", None)
     
     if file_train is not None:
-        file_train = open(f"/home/fieldrayo/Proyects/"
-                          f"Github/NeuronalNetwork/NeuronalNetwork-Multilayer/"
-                          f"Interface/Commands_files/{file_train}.txt", "r")
-        file_train = file_train.read()
+        with open(command_file(file_train), "r") as file:
+            file_train = file.read()
     
     if name not in data:
         return f"The name '{name}' is not found in data. Use 'create net' to create a neural network"

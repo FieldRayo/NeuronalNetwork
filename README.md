@@ -7,7 +7,7 @@
 
 ## ■ overview
 
-Three neural networks written by hand in Python and NumPy, no ML framework for the model itself. The repo goes in three steps: a single perceptron with a step activation, a one-hidden-layer sigmoid network that learns XOR with hand-written backpropagation, and a multilayer network of any depth. You drive the multilayer network from an interactive command console. A small Tkinter + SQLite client for saving network definitions sits next to it, but it does not start as committed (see [status](#-status--known-issues)).
+Three neural networks written by hand in Python and NumPy, no ML framework for the model itself. The repo goes in three steps: a single perceptron with a step activation, a one-hidden-layer sigmoid network that learns XOR with hand-written backpropagation, and a multilayer network of any depth. You drive the multilayer network from an interactive command console. A small Tkinter + SQLite client next to it saves network definitions.
 
 ## ■ what it does
 
@@ -17,7 +17,7 @@ Three neural networks written by hand in Python and NumPy, no ML framework for t
 | `02` single hidden layer | `NeuronalNetwork-Monolayer/Monolayer.py` | 3-3-1 sigmoid network trained on XOR until the loss drops below `0.001`. Prints the four predictions and plots the loss curve. |
 | `03` multilayer | `NeuronalNetwork-Multilayer/Multilayer.py` | `NeuronalNetwork(n_inputs, n_hidden=[...], n_outputs)` with any number of hidden layers, plus forward, backprop, gradient descent and a train loop. |
 | `03` console | `NeuronalNetwork-Multilayer/Interface/Main.py` | A `>>>` REPL that creates named networks, loads scikit-learn datasets, trains them, inspects their parameters and plots results. |
-| `03` gui | `NeuronalNetwork-Multilayer/Interface/Interface.py` | Tkinter form that stores network definitions (name, inputs, hidden, outputs) in SQLite. **Broken import, see below.** |
+| `03` gui | `NeuronalNetwork-Multilayer/Interface/Interface.py` | Tkinter form that stores network definitions (name, inputs, hidden, outputs) in SQLite. |
 
 ## ■ the math, as coded
 
@@ -74,7 +74,7 @@ flowchart LR
   C --> H[cmd_help.py<br/>help texts]
   C --> P[matplotlib]
   subgraph gui [Interface.py]
-    I[Tk root] -. "imports client.gui_app1 (missing)" .-> G[client/gui_app.py]
+    I[Tk root] --> G[client/gui_app.py]
   end
   G --> CN[client/connection.py] --> DB[(database/neuralnets.db)]
 ```
@@ -187,7 +187,7 @@ Arguments follow the pattern `command --key value`. Each value goes through `ast
 | `show_data` | `name`, `value`, `index` | Reads a session key: `ID`, `datatrain`, `train`, `backpropagation`. |
 | `len_data` | `name`, `value` | Always prints `1`, because the session entry is a dict, never a list. |
 | `show_graphic` | `name`, `graphic`, `type` | `graphic` is a session key (`train` = loss curve, `datatrain` = dataset). `type` is `plot` or `scatter`, where scatter plots the first two features. |
-| `read_file` / `create_file` | `file` | Run or write a command script. Commands in the script are separated by ` - `. |
+| `read_file` / `create_file` | `file` | Run or write a command script in `Interface/Commands_files/<file>.txt` (created on first `create_file`). Commands in the script are separated by ` - `. |
 | `get_help` | `[command]` | With no argument, lists the commands that have help entries. With a command, prints its help from `cmd_help.py`. |
 
 If you type a network's name, the console prints its session dict. A mistyped command gets a `Did you mean: '...'?` hint when its `correct_command` similarity score (an average of 5 string-similarity tests) is above 48.
@@ -199,7 +199,7 @@ cd NeuronalNetwork-Multilayer/Interface
 python Interface.py
 ```
 
-This currently stops with `ModuleNotFoundError: No module named 'client.gui_app1'`. The code in `client/gui_app.py` builds:
+On first launch, use *Start → Create Table*: the committed `database/neuralnets.db` has no `neuronal_net` table yet. The database path is resolved next to the code, so the GUI runs from any checkout. `client/gui_app.py` builds:
 
 - a dark window titled *Neuronal Network Create*;
 - a **Start** menu with *Create Table*, *Delete Table* and *Exit*. The *Check*, *Config* and *Help* menus are empty;
@@ -210,10 +210,8 @@ The GUI only stores the architecture as text. It does not build or train a model
 
 ## ■ status
 
-A learning project from 2023–2024. The perceptron, the single-layer network and the console run as documented above. Before the GUI works on another machine:
+A learning project from 2023–2024. Everything above runs from a fresh clone. Known limits:
 
-- `Interface/Interface.py` imports `client.gui_app1`, but the module is `client/gui_app.py`.
-- `client/connection.py` and the file commands in `Commands.py` use absolute paths from the author's machine; the committed `neuralnets.db` has no `neuronal_net` table yet (*Start → Create Table* creates it).
 - The console has no error handling, so an exception (for example `gradientdescent`) ends the session.
 - `Monolayer.py` and `Multilayer.train` train until the loss target is reached, with no epoch limit.
 

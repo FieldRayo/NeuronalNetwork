@@ -1,5 +1,5 @@
 import tkinter as tk
-from client.gui_app1 import Frame, menu
+from client.gui_app import Frame, menu
 
 
 def main():

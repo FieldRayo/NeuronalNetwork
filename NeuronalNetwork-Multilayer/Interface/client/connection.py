@@ -1,10 +1,14 @@
+import os
 import sqlite3
 from tkinter import messagebox
+
+DATABASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        'database', 'neuralnets.db')
 
 
 class Connection:
     def __init__(self):
-        self.database_nn = '/home/fieldrayo/Proyects/Github/NeuronalNetwork/NeuronalNetwork-Multilayer/Interface/database/neuralnets.db'
+        self.database_nn = DATABASE
         self.connection = sqlite3.connect(self.database_nn)
         self.cursor = self.connection.cursor()
     
@@ -27,12 +31,13 @@ class NeuronalNet:
 def save(neuronalnet):
     connection = Connection()
         
-    sql = f'''INSERT INTO neuronal_net (name, n_inputs, n_hidden, n_outputs)
-    VALUES('{neuronalnet.name}', '{neuronalnet.n_inputs}', '{neuronalnet.n_hidden}', '{neuronalnet.n_outputs}')
+    sql = '''INSERT INTO neuronal_net (name, n_inputs, n_hidden, n_outputs)
+    VALUES(?, ?, ?, ?)
     '''
+    values = (neuronalnet.name, neuronalnet.n_inputs, neuronalnet.n_hidden, neuronalnet.n_outputs)
     
     try:
-        connection.cursor.execute(sql)
+        connection.cursor.execute(sql, values)
         connection.close()
     except:
         title = 'Register Connection'
